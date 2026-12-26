@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
 import { profile } from "@/data/portfolioData";
 import Sculpture from "./Sculpture";
+import { posterRoute } from "@/scene/circuit";
 
 export default function Hero() {
   return <section className="hero wrap" aria-label="Introduction">
@@ -19,7 +20,7 @@ export default function Hero() {
           <a className="only-recruit" href="#experience">Experience <ArrowUpRight size={18} /></a>
         </div>
       </div>
-      <Sculpture />
+      <Sculpture poster={posterRoute()} />
     </div>
     <div className="hero-tail mono">
       <a href="#projects"><span className="circle"><ArrowDown size={17} /></span>Scroll to explore</a>

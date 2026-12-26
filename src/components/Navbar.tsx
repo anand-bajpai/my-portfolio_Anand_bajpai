@@ -29,11 +29,17 @@ function AssistantLauncher() {
   useEffect(() => {
     const hero = document.querySelector(".hero");
     if (!hero || compact) return;
+    // Keep the moving labels clear on phones with a short viewport.
+    const short = matchMedia("(max-width: 720px) and (max-height: 820px)");
+    let inView = false;
+    const update = () => setFloating(inView && !short.matches);
     const observer = new IntersectionObserver(([entry]) => {
-      setFloating(entry.intersectionRatio > .4);
+      inView = entry.intersectionRatio > .4;
+      update();
     }, { threshold: .4 });
     observer.observe(hero);
-    return () => observer.disconnect();
+    short.addEventListener("change", update);
+    return () => { observer.disconnect(); short.removeEventListener("change", update) };
   }, [path, compact]);
   const docked = path !== "/" || compact || !floating;
   return <LazyMotion features={domAnimation}>

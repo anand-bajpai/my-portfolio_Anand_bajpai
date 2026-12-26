@@ -24,6 +24,18 @@ class BuildChecks(unittest.TestCase):
             self.assertEqual(self.get(path)[:4],b"RIFF")
         self.assertTrue(self.get(data["profile"]["resume"]).startswith(b"%PDF-"))
 
+    def test_gallery_order_and_loop(self):
+        html = self.get("/").decode()
+        order = ["amul", "kaam-setu", "nca", "order-karo", "ask-anand"]
+        self.assertEqual([p["slug"] for p in data["projects"]], order)
+        positions = [html.index('id="project-'+slug+'"') for slug in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(html.count('class="tech-marker"'), 7)
+        for index, slug in enumerate(order):
+            case = self.get("/work/"+slug).decode()
+            following = order[(index+1) % len(order)]
+            self.assertRegex(case, r'class="next-case"[^>]+href="/work/'+following+r'/?"')
+
     def test_all_cases(self):
         for item in data["projects"]:
             with self.subTest(slug=item["slug"]):

@@ -119,23 +119,6 @@
       "scope":"Internship work and project repository. My contributions included React components, REST APIs and MongoDB records. The diagram describes the repository’s verification workflow."
     },
     {
-      "slug":"ask-anand",
-      "resume":"Connected a portfolio question and answer interface to a FastAPI retrieval service with source links.",
-      "title":"Ask Anand AI",
-      "type":"Portfolio · Applied AI",
-      "image":"assistant",
-      "alt":"Ask Anand showing a portfolio answer with linked sources",
-      "stack":["Next.js","Python","FastAPI","RAG"],
-      "github":"https://github.com/anand-bajpai/my-portfolio_Anand_bajpai/tree/main/backend",
-      "live":"",
-      "description":"How can a recruiter get a quick answer and check the evidence behind it?",
-      "decision":"The portfolio and assistant read the same professional data. FastAPI indexes short records for projects, skills, training and availability. Each record points back to a section or case study.",
-      "detail":"The service scores the question against local documents and composes an answer from matching passages. An optional language model can select evidence. The server supplies the wording and source URLs, and unknown questions get an explicit boundary.",
-      "flow":["Question","FastAPI","Rank evidence","Cited answer"],
-      "takeaway":"A short, traceable answer is more useful here than a confident guess about salary, grades or an unlisted skill. Try asking about my internships, then follow the source.",
-      "scope":"Personal project built into this portfolio. The default retrieval and answer path runs locally without an API key."
-    },
-    {
       "slug":"order-karo",
       "resume":"Built role-based screens and shared cart state for a food delivery app.",
       "title":"Order Karo",
@@ -151,6 +134,23 @@
       "flow":["User role","City & menu","Cart","Checkout"],
       "takeaway":"Sharing cart state across pages keeps the order visible as customers move from browsing to checkout. The role switch separates tasks in the interface. Server-side permissions remain a separate responsibility.",
       "scope":"Application source review. This case covers role-based screens and cart state. Live payment processing is outside its scope. The rider is an original project asset."
+    },
+    {
+      "slug":"ask-anand",
+      "resume":"Connected a portfolio question and answer interface to a FastAPI retrieval service with source links.",
+      "title":"Ask Anand AI",
+      "type":"Portfolio · Applied AI",
+      "image":"assistant",
+      "alt":"Ask Anand showing a portfolio answer with linked sources",
+      "stack":["Next.js","Python","FastAPI","RAG"],
+      "github":"https://github.com/anand-bajpai/my-portfolio_Anand_bajpai/tree/main/backend",
+      "live":"",
+      "description":"How can a recruiter get a quick answer and check the evidence behind it?",
+      "decision":"The portfolio and assistant read the same professional data. FastAPI indexes short records for projects, skills, training and availability. Each record points back to a section or case study.",
+      "detail":"The service scores the question against local documents and composes an answer from matching passages. An optional language model can select evidence. The server supplies the wording and source URLs, and unknown questions get an explicit boundary.",
+      "flow":["Question","FastAPI","Rank evidence","Cited answer"],
+      "takeaway":"A short, traceable answer is more useful here than a confident guess about salary, grades or an unlisted skill. Try asking about my internships, then follow the source.",
+      "scope":"Personal project built into this portfolio. The default retrieval and answer path runs locally without an API key."
     }
   ],
   "archive":[

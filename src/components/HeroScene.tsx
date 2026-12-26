@@ -3,17 +3,13 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-type Props = { running: boolean; turn: number; ready: () => void; lost: () => void };
+import { Circuit, initialRotation, makeProjector } from "@/scene/circuit";
+import { lap, lift, phaseOffset, spinRate, tech, viewWidth, type Route } from "@/scene/labels";
 
-// The three passes represent interface, service and storage. A closed path
-// makes transport continuous at the seam in the tube's texture coordinates.
-class Circuit extends THREE.Curve<THREE.Vector3> {
-  constructor() { super() }
-  getPoint(t: number, p = new THREE.Vector3()) {
-    const a = t * Math.PI * 2;
-    return p.set(Math.sin(a) + 2 * Math.sin(2 * a), Math.cos(a) - 2 * Math.cos(2 * a), -1.16 * Math.sin(3 * a));
-  }
-}
+type Props = {
+  running: boolean; turn: number; ready: () => void; lost: () => void;
+  advance: (dt: number, path: Route) => number;
+};
 
 function buildTube() {
   const curve = new Circuit();
@@ -51,6 +47,7 @@ const vertexShader = `
   }`;
 const fragmentShader = `
   uniform float time;
+  uniform float phase;
   uniform vec2 lightShift;
   varying vec2 vUv;
   varying vec3 N;
@@ -74,17 +71,20 @@ const fragmentShader = `
     float index=floor(lane+.5);
     float trace=1.-step(.5,abs(mod(index+2.,12.)-4.));
     float pulse=band(fract(vUv.x*3.-time*.22+index*.021)-.5,.062);
-    vec3 copper=vec3(1.,.24,.036)*(.84+strip*.48)+vec3(.07,.50,.18)*pulse;
+    float packet=band(fract((vUv.x-phase)*${tech.length}.+.5)-.5,.087);
+    vec3 copper=vec3(1.,.24,.036)*(.84+strip*.48)+vec3(.07,.50,.18)*pulse+vec3(.18,.61,.35)*packet;
     vec3 color=mix(metal,copper,trace*(.74+.26*seam));
     gl_FragColor=vec4(color*ambient,1.);
   }`;
 
-function Cable({ running, turn, ready, lost }: Props) {
+function Cable({ running, turn, ready, lost, advance }: Props) {
+  const rotor = useRef<THREE.Group>(null);
   const object = useRef<THREE.Mesh>(null);
   const { gl, invalidate, size, camera } = useThree();
   const geometry = useMemo(() => buildTube(), []);
+  const project = useMemo(() => makeProjector(geometry), [geometry]);
   const material = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ time: { value: 0 }, lightShift: { value: new THREE.Vector2() } }), []);
+  const uniforms = useMemo(() => ({ time: { value: 0 }, phase: { value: 0 }, lightShift: { value: new THREE.Vector2() } }), []);
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", lost);
@@ -94,25 +94,31 @@ function Cable({ running, turn, ready, lost }: Props) {
   useEffect(() => {
     // The orthographic camera belongs to this Canvas and must follow its measured size.
     // oxlint-disable-next-line react/immutability
-    camera.zoom = Math.min(size.width, size.height) / 7.65;
+    camera.zoom = Math.min(size.width, size.height) / viewWidth;
     camera.updateProjectionMatrix();
     invalidate();
   }, [camera, invalidate, size]);
   useFrame(({ pointer }, dt) => {
-    if (!object.current || !material.current || !running) return;
+    if (!object.current || !material.current || !rotor.current || !running) return;
     const shader = material.current.uniforms;
-    const t = shader.time.value += Math.min(dt, .05);
+    const t = shader.time.value;
     const scroll = Math.min(window.scrollY / window.innerHeight, 1);
     const rot = object.current.rotation;
     const ease = 1 - Math.exp(-5 * dt);
-    rot.x += (-.15 - pointer.y * .17 + Math.sin(t * .4) * .055 + scroll * .5 - rot.x) * ease;
-    rot.y += (.2 + pointer.x * .28 + Math.cos(t * .45) * .06 + turn - rot.y) * ease;
+    rot.x += (-.15 - pointer.y * .17 + Math.sin(t * .41) * .12 + scroll * .5 - rot.x) * ease;
+    rot.y += (.2 + pointer.x * .28 + Math.cos(t * .36) * .14 + turn - rot.y) * ease;
     rot.z += (.34 + scroll * .56 + .05 * Math.sin(t * .35) - rot.z) * ease;
+    const elapsed = advance(dt, project(rot));
+    rotor.current.rotation.z = elapsed * spinRate;
+    shader.time.value = elapsed;
+    shader.phase.value = elapsed / lap + phaseOffset;
     shader.lightShift.value.lerp(pointer, ease);
   });
-  return <mesh ref={object} geometry={geometry} rotation={[-.15, .26, .34]} position={[0, .24, 0]}>
-    <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} />
-  </mesh>
+  return <group ref={rotor} position={[0, lift, 0]}>
+    <mesh ref={object} geometry={geometry} rotation={[...initialRotation]}>
+      <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} />
+    </mesh>
+  </group>
 }
 export default function HeroScene(props: Props) {
   return <Canvas orthographic camera={{ position: [0, 0, 12], near: .1, far: 24 }}

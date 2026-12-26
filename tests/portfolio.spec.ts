@@ -5,6 +5,9 @@ for (const [width, height] of [[1360, 850], [820, 1180], [390, 844], [320, 690]]
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.locator(".hero h1")).toBeVisible();
+    await expect(page.locator(".project h3")).toHaveText([
+      "Bajpai Amul Distributor", "Kaam Setu", "NCA Institute ERP", "Order Karo", "Ask Anand AI"
+    ]);
     expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     await menu.click();
@@ -51,6 +54,24 @@ test("accessible assistant cites experience and handles an outage", async ({ pag
   await expect(page.getByRole("alert")).toContainText("Try again");
 });
 
+test("technology labels follow the signal and respect pause and play", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const labels = page.locator(".tech-marker");
+  await expect(labels).toHaveCount(7);
+  const position = () => labels.first().evaluate(el => (el as HTMLElement).style.transform);
+  const initial = await position();
+  await expect.poll(position).not.toBe(initial);
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  await expect(page.getByRole("button", { name: "Play animation" })).toBeVisible();
+  const still = await position();
+  await page.evaluate(() => new Promise<void>(done =>
+    requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  expect(await position()).toBe(still);
+  await page.getByRole("button", { name: "Play animation" }).click();
+  await expect.poll(position).not.toBe(still);
+});
+
 test("reduced motion skips the live scene and the PDF is reachable", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -61,7 +82,7 @@ test("reduced motion skips the live scene and the PDF is reachable", async ({ pa
 });
 
 test("case study pages and their assets are readable", async ({ page }) => {
-  for (const slug of ["amul", "kaam-setu", "nca", "ask-anand", "order-karo"]) {
+  for (const slug of ["amul", "kaam-setu", "nca", "order-karo", "ask-anand"]) {
     await page.goto("/work/" + slug);
     await expect(page.locator("main h1")).toBeVisible();
     await expect.poll(() => page.locator("main figure img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
