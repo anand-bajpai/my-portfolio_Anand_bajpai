@@ -68,7 +68,7 @@
       "image":"assistant",
       "alt":"Ask Anand showing a portfolio answer with linked sources",
       "stack":["Next.js","Python","FastAPI","RAG"],
-      "github":"https://github.com/anand-bajpai/my-portfolio_Anand_bajpai/tree/feature/engineering-in-motion/backend",
+      "github":"https://github.com/anand-bajpai/my-portfolio_Anand_bajpai/tree/main/backend",
       "live":"",
       "description":"How can a recruiter get a quick answer and check the evidence behind it?",
       "decision":"The portfolio and assistant read the same professional data. FastAPI indexes short records for projects, skills, training and availability. Each record points back to a section or case study.",

@@ -1,3 +1,5 @@
+import { portfolioAnswer } from "./portfolio";
+
 export async function POST(request: Request) {
   const error = (status: number) => Response.json({ error: "Unable to answer this request." }, { status });
   if (!request.headers.get("content-type")?.startsWith("application/json")) return error(415);
@@ -5,6 +7,9 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const question = typeof body?.question === "string" ? body.question.trim() : "";
   if (!question || question.length > 300) return error(400);
+  if (!process.env.ASSISTANT_URL && process.env.NODE_ENV === "production") {
+    return Response.json(portfolioAnswer(question), { headers: { "Cache-Control": "no-store" } });
+  }
   try {
     const url = new URL("/ask", process.env.ASSISTANT_URL || "http://127.0.0.1:8000");
     const result = await fetch(url, {

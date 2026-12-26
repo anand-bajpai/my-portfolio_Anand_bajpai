@@ -38,7 +38,9 @@ Use a Next-capable Node host with `npm ci`, `npm run build` and `npm start`. Rem
 - The NCA case uses course catalogue and verification screenshots from the repository's public frontend build. The scope describes the code paths separately from internship contributions. The external demo URL came from Anand and was not revalidated during the local tests.
 - The Ask Anand case shows the running local assistant. Order Karo uses the project's rider artwork. The remaining repositories have source links without assumed features or fabricated screens.
 - Availability and the dates are based on Anand's supplied professional details. Conflicting grades and older activity claims are omitted. This public resume omits the phone number.
-- The assistant source link targets this feature branch. Switch it to the default branch after merging.
+- The assistant source link targets the backend on the default branch.
+
+The Netlify configuration in this repository replaces the old Vite publish directory with `.next`. In production when `ASSISTANT_URL` is unset, the Next route answers a limited set of questions directly from the same public JSON. This path returns `method=portfolio` for supported questions. It has no language model. Setting `ASSISTANT_URL` switches the route to FastAPI. For a local production test of FastAPI, set it to `http://127.0.0.1:8000` before `npm start`. Development defaults to that origin.
 
 ## Retrieval and generation
 
