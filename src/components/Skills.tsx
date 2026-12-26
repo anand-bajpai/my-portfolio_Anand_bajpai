@@ -1,13 +1,10 @@
 import { skillGroups } from "../data/portfolioData";
-import "../styles/Skills.css";
 
 export default function Skills() {
   return (
     <section id="skills">
       <div className="wrap">
-        <div className="section-head">
-          <span className="section-tag">GET /skills</span>
-        </div>
+        <h2>Technical skills</h2>
         <div className="skills-grid">
           {skillGroups.map((group) => (
             <div className="skill-card reveal" key={group.title}>

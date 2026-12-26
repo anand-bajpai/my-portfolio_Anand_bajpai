@@ -22,3 +22,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+__pycache__/
+.venv/
+test-results/
+playwright-report/

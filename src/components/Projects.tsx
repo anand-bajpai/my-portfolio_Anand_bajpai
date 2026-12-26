@@ -1,50 +1,59 @@
-import { projects } from "../data/portfolioData";
-import "../styles/Projects.css";
+"use client";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { projects, archive, numberOf, profile } from "../data/portfolioData";
 
 export default function Projects() {
-  return (
-    <section id="projects">
-      <div className="wrap">
-        <div className="section-head">
-          <span className="section-tag">GET /projects</span>
-        </div>
-        <div className="project-list">
-          {projects.map((project, i) => (
-            <div className="project-card reveal" key={project.title}>
-              <div className="project-index">{String(i + 1).padStart(2, "0")}</div>
-              <div>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <div className="project-stack">
-                  {project.stack.map((s) => (
-                    <span key={s}>{s}</span>
-                  ))}
-                </div>
-                <div className="project-links">
-                  {project.github ? (
-                    <a href={project.github} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-                      GitHub ↗
-                    </a>
-                  ) : (
-                    <span className="btn btn-disabled btn-sm" title="Add repo link">
-                      GitHub ↗
-                    </span>
-                  )}
-                  {project.live ? (
-                    <a href={project.live} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
-                      Live Demo ↗
-                    </a>
-                  ) : (
-                    <span className="btn btn-disabled btn-sm" title="Add live link">
-                      Live Demo ↗
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+  const track = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+  function move(i: number) {
+    const el = track.current;
+    if (!el) return;
+    const item = el.children[i] as HTMLElement;
+    if (item) el.scrollTo({ left: item.offsetLeft, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  return <section id="projects" className="wrap">
+    <div className="section-title"><h2>Selected work<span>.</span></h2>
+      <div className="pager">
+        <span aria-live="polite" className="mono">{numberOf(current)} / {numberOf(projects.length - 1)}</span>
+        <button className="circle" aria-label="Previous project" disabled={!current} onClick={() => move(current - 1)}><ArrowLeft /></button>
+        <button className="circle" aria-label="Next project" disabled={current === projects.length - 1} onClick={() => move(current + 1)}><ArrowRight /></button>
       </div>
-    </section>
-  );
+    </div>
+    <div className="track" ref={track} role="region" aria-label="Project gallery" tabIndex={0}
+      onKeyDown={e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); move(current + (e.key === "ArrowRight" ? 1 : -1)) } }}
+      onScroll={e => {
+        const box = e.currentTarget;
+        const index = Array.from(box.children).findIndex(el => Math.abs((el as HTMLElement).offsetLeft - box.scrollLeft) < box.clientWidth * .5);
+        if (index !== -1) setCurrent(index);
+      }}>
+      {projects.map((p, i) => <article className={"project " + p.slug} key={p.slug}>
+        <Link className="project-shot" href={"/work/" + p.slug} data-cursor="View project" aria-label={"View " + p.title + " case study"}
+          onPointerMove={e => {
+            if (e.pointerType !== "mouse") return;
+            const el = e.currentTarget, rect = el.getBoundingClientRect();
+            el.style.setProperty("--rx", ((e.clientX - rect.left) / rect.width - .5) * 6 + "deg");
+            el.style.setProperty("--ry", ((e.clientY - rect.top) / rect.height - .5) * -6 + "deg");
+          }}>
+          <Image src={"/work/" + p.image + ".webp"} width={p.image === "order" ? 800 : 1360} height={p.image === "order" ? 800 : 850} alt={p.alt} unoptimized />
+        </Link>
+        <div className="project-copy">
+          <div className="mono"><span>{numberOf(i)}</span> / {p.type}</div>
+          <h3>{p.title}</h3>
+          <p>{p.description}</p>
+          <div className="stack">{p.stack.join(" · ")}</div>
+          <div className="project-links">
+            <Link href={"/work/" + p.slug}>View case study <ArrowUpRight size={18} /></Link>
+            <a href={p.github}>GitHub <ArrowUpRight size={16} /></a>
+            {p.live && <a href={p.live}>Live site <ArrowUpRight size={16} /></a>}
+          </div>
+        </div>
+      </article>)}
+    </div>
+    <details className="archive"><summary>More repositories <span className="mono">({archive.length})</span><Plus /></summary>
+      <div>{archive.map(([title, repo]) => <a key={repo} href={profile.github + "/" + repo}>{title}<ArrowUpRight size={16} /></a>)}</div>
+    </details>
+  </section>
 }

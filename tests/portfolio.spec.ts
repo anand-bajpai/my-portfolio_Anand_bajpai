@@ -1,0 +1,64 @@
+import { test, expect } from "@playwright/test";
+
+for (const [width, height] of [[1360, 850], [820, 1180], [390, 844], [320, 690]]) {
+  test("navigation, projects and preference at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator(".hero h1")).toBeVisible();
+    expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    await menu.click();
+    await expect(page.locator("dialog.menu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await page.getByRole("link", { name: "View work" }).click();
+    await expect(page).toHaveURL(/#projects$/);
+    if (width > 960) {
+      await page.getByRole("button", { name: "Next project" }).click();
+      await expect(page.locator(".pager span")).toHaveText("02 / 03");
+      await page.getByRole("button", { name: "Previous project" }).click();
+      await expect(page.locator(".pager span")).toHaveText("01 / 03");
+    } else {
+      await expect(page.locator(".pager")).toBeHidden();
+    }
+    await page.locator(".project.nca .project-links a").first().click();
+    await expect(page).toHaveURL(/work\/nca$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/#projects$/);
+    await page.getByRole("button", { name: "Recruiter" }).click();
+    await page.reload();
+    await expect(page.locator(".recruit-summary")).toBeVisible();
+    await expect(page.locator(".sculpture")).toBeHidden();
+    await expect(page.locator(".switch button").last()).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Creative" }).click();
+    await expect(page.locator(".sculpture")).toBeVisible();
+  });
+}
+
+test("accessible assistant cites experience and handles an outage", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".ask-button button").click();
+  await page.getByText("Tell me about his internships.").click();
+  await expect(page.locator(".sources a")).toHaveAttribute("href", "/#experience");
+  await page.route("**/api/ask", route => route.fulfill({ status: 503 }));
+  await page.getByLabel("Question about Anand").fill("Which skills?");
+  await page.getByLabel("Send question").click();
+  await expect(page.getByRole("alert")).toContainText("Try again");
+});
+
+test("reduced motion skips the live scene and the PDF is reachable", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".still")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  const response = await request.get("/Anand_Bajpai_Resume.pdf");
+  expect(response.headers()["content-type"]).toContain("application/pdf");
+});
+
+test("case study pages and their assets are readable", async ({ page }) => {
+  for (const slug of ["nca", "ask-anand", "order-karo"]) {
+    await page.goto("/work/" + slug);
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect.poll(() => page.locator("main figure img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+});

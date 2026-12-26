@@ -1,13 +1,10 @@
 import { experience } from "../data/portfolioData";
-import "../styles/Experience.css";
 
 export default function Experience() {
   return (
     <section id="experience">
       <div className="wrap">
-        <div className="section-head">
-          <span className="section-tag">GET /experience</span>
-        </div>
+        <h2>Experience</h2>
         <div className="timeline">
           {experience.map((exp) => (
             <div className="exp-item reveal" key={exp.title + exp.org}>

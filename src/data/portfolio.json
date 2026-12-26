@@ -1,0 +1,109 @@
+{
+  "profile": {
+    "name": "Anand Bajpai",
+    "role": "Software Developer",
+    "focus": "Full Stack & AI Applications",
+    "location": "Noida, India",
+    "availability": "Available for work",
+    "email": "bajpaianand1013871@gmail.com",
+    "github": "https://github.com/anand-bajpai",
+    "linkedin": "https://www.linkedin.com/in/anand-bajpai-48a314298",
+    "resume": "/Anand_Bajpai_Resume.pdf",
+    "summary": "I build React interfaces, connect them to Node.js and Python APIs, and design the MongoDB records behind them. My recent work includes an institute portal and a portfolio assistant that cites its sources.",
+    "opportunity": "I’m based in Noida and available to join immediately for software development, full-stack and AI application roles."
+  },
+  "experience": [
+    {
+      "title": "Full Stack Developer Intern",
+      "org": "NCA IT Solution",
+      "date": "Jun – Aug 2026",
+      "points": [
+        "Built reusable React components for client websites and worked on the institute’s public site.",
+        "Developed Express APIs with authentication and role checks, and modelled records in MongoDB."
+      ]
+    },
+    {
+      "title": "Full Stack Developer Trainee",
+      "org": "Analyze Infotech",
+      "date": "Jun – Jul 2025",
+      "points": [
+        "Connected responsive React pages to Node.js and Express endpoints for creating and updating records.",
+        "Worked with MongoDB and reviewed code with mentors while debugging full-stack applications."
+      ]
+    }
+  ],
+  "skillGroups": [
+    {"title":"Frontend","tags":["React","Next.js","TypeScript","JavaScript","HTML","CSS"]},
+    {"title":"Backend","tags":["Node.js","Express","Python","FastAPI","REST APIs","JWT"]},
+    {"title":"Data & AI","tags":["MongoDB","SQL","Retrieval-augmented generation","LLM integration"]},
+    {"title":"Tools","tags":["Git","GitHub","Postman","Vercel","Render"]}
+  ],
+  "education": {
+    "degree":"B.Tech in Computer Science & Engineering",
+    "school":"Institute of Engineering and Technology, Sitapur",
+    "date":"2022 – 2026"
+  },
+  "certifications":["Cisco · Introduction to Data Science","Cisco · JavaScript Essentials 2","Cisco · Python Essentials 2","Oracle Certified Foundations Associate","GUVI / HCL · ChatGPT for Everyone"],
+  "projects": [
+    {
+      "slug":"nca",
+      "title":"NCA Institute ERP",
+      "type":"Education · Full stack",
+      "image":"nca",
+      "alt":"NCA IT Solutions course catalogue with four training tracks",
+      "stack":["React","Express","MongoDB","JWT"],
+      "github":"https://github.com/anand-bajpai/NCA-IT-ERP",
+      "live":"https://nca-it-erp-eight.vercel.app/",
+      "description":"How can someone verify a certificate without gaining access to private student records?",
+      "decision":"The institute’s website and staff tools share a backend. The public verification page accepts a certificate number or verification ID. Staff sign in separately to manage students, fees and certificates.",
+      "detail":"The verification route looks up the certificate. Preview and PDF endpoints check its current status before serving the document. A private staff route uses module permissions to decide which records an administrator can manage.",
+      "flow":["Verification ID","Express lookup","Status check","Preview or PDF"],
+      "takeaway":"A printable certificate can outlast its validity. Checking the current record on each download keeps the public verification result tied to the institute’s data.",
+      "scope":"Internship work and project repository. My contributions included React components, REST APIs and MongoDB records. The diagram describes the repository’s verification workflow."
+    },
+    {
+      "slug":"ask-anand",
+      "title":"Ask Anand AI",
+      "type":"Portfolio · Applied AI",
+      "image":"assistant",
+      "alt":"Ask Anand showing a portfolio answer with linked sources",
+      "stack":["Next.js","Python","FastAPI","RAG"],
+      "github":"https://github.com/anand-bajpai/my-portfolio_Anand_bajpai/tree/feature/engineering-in-motion/backend",
+      "live":"",
+      "description":"How can a recruiter get a quick answer and check the evidence behind it?",
+      "decision":"The portfolio and assistant read the same professional data. FastAPI indexes short records for projects, skills, training and availability. Each record points back to a section or case study.",
+      "detail":"The service scores the question against local documents and composes an answer from matching passages. An optional language model can select evidence. The server supplies the wording and source URLs, and unknown questions get an explicit boundary.",
+      "flow":["Question","FastAPI","Rank evidence","Cited answer"],
+      "takeaway":"A short, traceable answer is more useful here than a confident guess about salary, grades or an unlisted skill. Try asking about my internships, then follow the source.",
+      "scope":"Personal project built into this portfolio. The default retrieval and answer path runs locally without an API key."
+    },
+    {
+      "slug":"order-karo",
+      "title":"Order Karo",
+      "type":"Food delivery · Web application",
+      "image":"order",
+      "alt":"Delivery rider illustration from the Order Karo project",
+      "stack":["React","Redux Toolkit","Express","MongoDB"],
+      "github":"https://github.com/anand-bajpai/order_Karo_food_delivery_app",
+      "live":"",
+      "description":"Customers, restaurant owners and delivery partners open the same app to do different jobs.",
+      "decision":"The home page reads the signed-in user’s role from Redux and selects a dashboard. Customers browse food by city and category. Owners have separate shop and menu editing routes.",
+      "detail":"The customer view uses horizontal category rows and a cart. The checkout page reads the items and total from shared state, then collects the delivery address. A separate route handles the order confirmation screen.",
+      "flow":["User role","City & menu","Cart","Checkout"],
+      "takeaway":"Sharing cart state across pages keeps the order visible as customers move from browsing to checkout. The role switch separates tasks in the interface. Server-side permissions remain a separate responsibility.",
+      "scope":"Application source review. This case covers role-based screens and cart state. Live payment processing is outside its scope. The rider is an original project asset."
+    }
+  ],
+  "archive":[
+    ["Student Management System","Student_-school_management-"],
+    ["Lost & Found","Lost_and_found_mern_project"],
+    ["Super Deal Bazar","super-deal-bazar"],
+    ["MERN School Management","MERN--School-Management-System-AI-Integration"],
+    ["Bharat Live 24","bharat-live-24"],
+    ["Globle","Globle_Mobile_Selling_website"],
+    ["Profit & Loss Calculator","F-O-Trading-Profit-Loss-calculator-"],
+    ["Student Dropout Prediction","Student-Dropout-Prediction"],
+    ["Admin ERP","Admin-ERP"],
+    ["Issue Tracker","issue-tracker"]
+  ]
+}

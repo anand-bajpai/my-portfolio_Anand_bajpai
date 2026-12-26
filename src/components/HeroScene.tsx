@@ -1,100 +1,123 @@
-import { Suspense, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Environment } from "@react-three/drei";
+"use client";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-// Central rotating wireframe icosahedron — represents a "core module"
-function CoreShape() {
-  const ref = useRef<THREE.Mesh>(null);
+type Props = { running: boolean; turn: number; ready: () => void; lost: () => void };
 
-  useFrame((_, delta) => {
-    if (ref.current) {
-      ref.current.rotation.x += delta * 0.15;
-      ref.current.rotation.y += delta * 0.22;
+// The three passes represent interface, service and storage. A closed path
+// makes transport continuous at the seam in the tube's texture coordinates.
+class Circuit extends THREE.Curve<THREE.Vector3> {
+  constructor() { super() }
+  getPoint(t: number, p = new THREE.Vector3()) {
+    const a = t * Math.PI * 2;
+    return p.set(Math.sin(a) + 2 * Math.sin(2 * a), Math.cos(a) - 2 * Math.cos(2 * a), -1.16 * Math.sin(3 * a));
+  }
+}
+
+function buildTube() {
+  const curve = new Circuit();
+  const geo = new THREE.TubeGeometry(curve, 300, .67, 144, true);
+  const samples = curve.getSpacedPoints(62);
+  const pos = geo.getAttribute("position"), normal = geo.getAttribute("normal");
+  const vertex = new THREE.Vector3(), ray = new THREE.Vector3(), n = new THREE.Vector3();
+  const shade = new Float32Array(pos.count);
+  // Bake approximate self-occlusion once instead of running shadow passes.
+  for (let i = 0; i < pos.count; i++) {
+    vertex.fromBufferAttribute(pos, i);
+    n.fromBufferAttribute(normal, i);
+    let occlusion = 0;
+    for (const p of samples) {
+      ray.subVectors(p, vertex);
+      const d2 = ray.lengthSq();
+      occlusion += Math.max(0, n.dot(ray)) / (d2 * d2 + .55);
     }
-  });
-
-  return (
-    <Float speed={1.4} rotationIntensity={0.4} floatIntensity={1.2}>
-      <mesh ref={ref}>
-        <icosahedronGeometry args={[1.4, 1]} />
-        <meshStandardMaterial
-          color="#5EEAD4"
-          wireframe
-          emissive="#5EEAD4"
-          emissiveIntensity={0.25}
-        />
-      </mesh>
-      <mesh>
-        <icosahedronGeometry args={[1.4, 1]} />
-        <meshBasicMaterial color="#0F1417" transparent opacity={0.85} />
-      </mesh>
-    </Float>
-  );
+    shade[i] = Math.max(.16, 1 - occlusion * .13);
+  }
+  geo.setAttribute("occlusion", new THREE.BufferAttribute(shade, 1));
+  return geo;
 }
+const vertexShader = `
+  attribute float occlusion;
+  varying vec2 vUv;
+  varying vec3 N;
+  varying float ambient;
+  void main(){
+    vUv=uv;
+    ambient=occlusion;
+    N=normalMatrix*normal;
+    float ridge=cos(uv.y*226.194671);
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*ridge*.018,1.);
+  }`;
+const fragmentShader = `
+  uniform float time;
+  uniform vec2 lightShift;
+  varying vec2 vUv;
+  varying vec3 N;
+  varying float ambient;
+  float band(float x,float w){return exp(-x*x/(w*w));}
+  void main(){
+    vec3 n=normalize(N);
+    vec3 along=normalize(dFdx(vUv.x)*dFdy(n)-dFdy(vUv.x)*dFdx(n));
+    float lane=vUv.y*36.;
+    float phi=lane*6.2831853;
+    float mask=1.-smoothstep(.23,.69,fwidth(lane));
+    vec3 micro=normalize(n+along*sin(phi)*.32*mask);
+    vec3 r=reflect(vec3(0.,0.,-1.),micro);
+    r.xy+=lightShift*.2;
+    float strip=band(r.y+.24*r.x-.58,.19)*.58+band(r.x-.25*r.y+.68,.107)*.38;
+    strip+=band(r.y+.84,.054)*.4+band(r.x-.86,.06)*.45;
+    float rim=pow(1.-max(0.,n.z),2.);
+    float lum=.082+.14*max(0.,n.y)+strip+.13*rim;
+    float seam=1.-smoothstep(.29,.5,abs(fract(lane+.5)-.5));
+    vec3 metal=vec3(.94,.965,1.)*lum*mix(1.,.27+.73*seam,mask);
+    float index=floor(lane+.5);
+    float trace=1.-step(.5,abs(mod(index+2.,12.)-4.));
+    float pulse=band(fract(vUv.x*3.-time*.22+index*.021)-.5,.062);
+    vec3 copper=vec3(1.,.24,.036)*(.84+strip*.48)+vec3(.07,.50,.18)*pulse;
+    vec3 color=mix(metal,copper,trace*(.74+.26*seam));
+    gl_FragColor=vec4(color*ambient,1.);
+  }`;
 
-// Small orbiting "data block" cubes — nod to REST payloads / schema blocks
-function OrbitBlock({
-  radius,
-  speed,
-  offset,
-  size,
-  color,
-}: {
-  radius: number;
-  speed: number;
-  offset: number;
-  size: number;
-  color: string;
-}) {
-  const ref = useRef<THREE.Mesh>(null);
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime() * speed + offset;
-    if (ref.current) {
-      ref.current.position.set(Math.cos(t) * radius, Math.sin(t * 0.6) * 0.6, Math.sin(t) * radius);
-      ref.current.rotation.x = t;
-      ref.current.rotation.y = t * 0.7;
-    }
+function Cable({ running, turn, ready, lost }: Props) {
+  const object = useRef<THREE.Mesh>(null);
+  const { gl, invalidate, size, camera } = useThree();
+  const geometry = useMemo(() => buildTube(), []);
+  const material = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ time: { value: 0 }, lightShift: { value: new THREE.Vector2() } }), []);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.addEventListener("webglcontextlost", lost);
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(ready) });
+    return () => { cancelAnimationFrame(frame); canvas.removeEventListener("webglcontextlost", lost) };
+  }, [gl, ready, lost]);
+  useEffect(() => {
+    // The orthographic camera belongs to this Canvas and must follow its measured size.
+    // oxlint-disable-next-line react/immutability
+    camera.zoom = Math.min(size.width, size.height) / 7.65;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, invalidate, size]);
+  useFrame(({ pointer }, dt) => {
+    if (!object.current || !material.current || !running) return;
+    const shader = material.current.uniforms;
+    const t = shader.time.value += Math.min(dt, .05);
+    const scroll = Math.min(window.scrollY / window.innerHeight, 1);
+    const rot = object.current.rotation;
+    const ease = 1 - Math.exp(-5 * dt);
+    rot.x += (-.15 - pointer.y * .17 + Math.sin(t * .4) * .055 + scroll * .5 - rot.x) * ease;
+    rot.y += (.2 + pointer.x * .28 + Math.cos(t * .45) * .06 + turn - rot.y) * ease;
+    rot.z += (.34 + scroll * .56 + .05 * Math.sin(t * .35) - rot.z) * ease;
+    shader.lightShift.value.lerp(pointer, ease);
   });
-
-  return (
-    <mesh ref={ref}>
-      <boxGeometry args={[size, size, size]} />
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.3} />
-    </mesh>
-  );
+  return <mesh ref={object} geometry={geometry} rotation={[-.15, .26, .34]} position={[0, .24, 0]}>
+    <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} />
+  </mesh>
 }
-
-function Rig() {
-  useFrame(({ camera, pointer }) => {
-    camera.position.x += (pointer.x * 0.6 - camera.position.x) * 0.03;
-    camera.position.y += (pointer.y * 0.4 - camera.position.y) * 0.03;
-    camera.lookAt(0, 0, 0);
-  });
-  return null;
-}
-
-export default function HeroScene() {
-  return (
-    <Canvas
-      camera={{ position: [0, 0, 5.2], fov: 45 }}
-      dpr={[1, 1.75]}
-      gl={{ alpha: true, antialias: true }}
-    >
-      <ambientLight intensity={0.6} />
-      <pointLight position={[4, 4, 4]} intensity={40} color="#5EEAD4" />
-      <pointLight position={[-4, -2, -3]} intensity={20} color="#FBBF24" />
-
-      <Suspense fallback={null}>
-        <CoreShape />
-        <OrbitBlock radius={2.3} speed={0.6} offset={0} size={0.22} color="#FBBF24" />
-        <OrbitBlock radius={2.7} speed={0.4} offset={2.1} size={0.16} color="#5EEAD4" />
-        <OrbitBlock radius={2.0} speed={0.8} offset={4.2} size={0.12} color="#7FB0FF" />
-        <Environment preset="city" />
-      </Suspense>
-
-      <Rig />
-    </Canvas>
-  );
+export default function HeroScene(props: Props) {
+  return <Canvas orthographic camera={{ position: [0, 0, 12], near: .1, far: 24 }}
+    dpr={[1, 1.5]} gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
+    frameloop={props.running ? "always" : "demand"} fallback={null}>
+    <Cable {...props} />
+  </Canvas>
 }
