@@ -40,6 +40,13 @@ class BuildChecks(unittest.TestCase):
         with urlopen(req,timeout=13) as response:
             return json.load(response)
 
+    def test_individual_projects(self):
+        for query, slug in [("Amul", "amul"), ("KaamSetu", "kaam-setu"), ("Kaam Setu", "kaam-setu")]:
+            self.assertEqual(self.post(query)["sources"][0]["href"], "/work/"+slug)
+        answer = self.post("Which projects did he build independently?")
+        self.assertEqual([x["href"] for x in answer["sources"]], ["/work/amul", "/work/kaam-setu"])
+        self.assertEqual(self.get("/work/amul-shop.webp")[:4], b"RIFF")
+
     def test_citations(self):
         for question in ["Tell me about NCA ERP","What is his education?","Tell me about internships","How can I contact him?"]:
             answer=self.post(question)

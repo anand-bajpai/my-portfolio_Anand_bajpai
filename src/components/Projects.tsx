@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import ProjectVisual from "./ProjectVisual";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { projects, archive, numberOf, profile } from "../data/portfolioData";
 
@@ -22,14 +22,25 @@ export default function Projects() {
         <button className="circle" aria-label="Next project" disabled={current === projects.length - 1} onClick={() => move(current + 1)}><ArrowRight /></button>
       </div>
     </div>
+    <nav aria-label="Choose a project" className="project-index">
+      {projects.map((p, i) => <button type="button" key={p.slug} aria-pressed={i === current}
+        aria-controls={"project-" + p.slug} onClick={() => move(i)}>
+        <span className="mono">{numberOf(i)}</span>{p.slug === "amul" ? "Amul Distributor" : p.title}
+      </button>)}
+    </nav>
+    <nav aria-label="Jump to a project" className="project-jumps">
+      {projects.map((p, i) => <a key={p.slug} href={"#project-" + p.slug}>
+        <span className="mono">{numberOf(i)}</span>{p.slug === "amul" ? "Amul Distributor" : p.title}
+      </a>)}
+    </nav>
     <div className="track" ref={track} role="region" aria-label="Project gallery" tabIndex={0}
-      onKeyDown={e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); move(current + (e.key === "ArrowRight" ? 1 : -1)) } }}
+      onKeyDown={e => { if (e.currentTarget.scrollWidth <= e.currentTarget.clientWidth) return; if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); move(current + (e.key === "ArrowRight" ? 1 : -1)) } }}
       onScroll={e => {
         const box = e.currentTarget;
         const index = Array.from(box.children).findIndex(el => Math.abs((el as HTMLElement).offsetLeft - box.scrollLeft) < box.clientWidth * .5);
         if (index !== -1) setCurrent(index);
       }}>
-      {projects.map((p, i) => <article className={"project " + p.slug} key={p.slug}>
+      {projects.map((p, i) => <article id={"project-" + p.slug} aria-labelledby={"title-" + p.slug} className={"project " + p.slug} key={p.slug}>
         <Link className="project-shot" href={"/work/" + p.slug} data-cursor="View project" aria-label={"View " + p.title + " case study"}
           onPointerMove={e => {
             if (e.pointerType !== "mouse") return;
@@ -37,11 +48,11 @@ export default function Projects() {
             el.style.setProperty("--rx", ((e.clientX - rect.left) / rect.width - .5) * 6 + "deg");
             el.style.setProperty("--ry", ((e.clientY - rect.top) / rect.height - .5) * -6 + "deg");
           }}>
-          <Image src={"/work/" + p.image + ".webp"} width={p.image === "order" ? 800 : 1360} height={p.image === "order" ? 800 : 850} alt={p.alt} unoptimized />
+          <ProjectVisual project={p} />
         </Link>
         <div className="project-copy">
           <div className="mono"><span>{numberOf(i)}</span> / {p.type}</div>
-          <h3>{p.title}</h3>
+          <h3 id={"title-" + p.slug}>{p.title}</h3>
           <p>{p.description}</p>
           <div className="stack">{p.stack.join(" · ")}</div>
           <div className="project-links">

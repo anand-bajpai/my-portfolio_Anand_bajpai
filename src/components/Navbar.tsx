@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
+import ProjectVisual from "./ProjectVisual";
 import { ArrowUpRight, Asterisk, Globe2, X, BriefcaseBusiness } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { profile, projects, numberOf } from "@/data/portfolioData";
 import { useRecruiter, setMode } from "@/hooks/mode";
 import Brand from "./Brand";
+import AskButton from "./AskButton";
+import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 
 const links = ["projects", "about", "skills", "experience", "education", "contact"];
 function Clock() {
@@ -20,6 +22,29 @@ function Clock() {
   }, []);
   return <span className="clock mono"><Globe2 size={16} /> {profile.location} <span>{time} IST</span></span>;
 }
+function AssistantLauncher() {
+  const path = usePathname();
+  const compact = useRecruiter(), reduce = useReducedMotion();
+  const [floating, setFloating] = useState(true);
+  useEffect(() => {
+    const hero = document.querySelector(".hero");
+    if (!hero || compact) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setFloating(entry.intersectionRatio > .4);
+    }, { threshold: .4 });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [path, compact]);
+  const docked = path !== "/" || compact || !floating;
+  return <LazyMotion features={domAnimation}>
+    <m.div className="ask-button" data-docked={docked}
+      whileHover={docked || reduce ? undefined : { y: -4 }}
+      whileTap={compact || reduce ? undefined : { scale: .97 }}>
+      <AskButton />
+    </m.div>
+  </LazyMotion>;
+}
+
 export default function Navbar() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -40,6 +65,7 @@ export default function Navbar() {
     <nav className="wrap bar" aria-label="Main">
       <Link className="brand" href="/#top" aria-label="Anand Bajpai home"><Brand /></Link>
       <Clock />
+      <AssistantLauncher />
       <div className="switch" role="group" aria-label="Experience mode">
         <button aria-pressed={!recruiter} onClick={() => change(false)}><Asterisk className="star" size={18} strokeWidth={2.8} />Creative</button>
         <button aria-pressed={recruiter} onClick={() => change(true)}><BriefcaseBusiness size={14} />Recruiter</button>
@@ -57,7 +83,7 @@ export default function Navbar() {
           </nav>
           <div className="menu-side">
             <Link href={"/work/" + projects[0].slug} onClick={() => dialog.current?.close()}>
-              <Image src="/work/nca.webp" width={480} height={300} alt={projects[0].alt} />
+              <div className={projects[0].slug}><div className="project-shot"><ProjectVisual project={projects[0]} /></div></div>
               <span>{projects[0].title} <ArrowUpRight size={17} /></span>
             </Link>
             <a className="pill" href={profile.resume} target="_blank" rel="noopener">Resume <ArrowUpRight size={18} /></a>

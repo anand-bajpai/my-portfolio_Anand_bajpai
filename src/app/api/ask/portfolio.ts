@@ -18,11 +18,19 @@ export function portfolioAnswer(question: string) {
   if (/\b(certifications?|cisco|oracle)\b/.test(q))
     return cite(certifications.join(", ") + ".", "Certifications", "/#education");
   const match = projects.find(p => q.includes(p.title.toLowerCase()) ||
+    p.aliases?.some(alias => q.includes(alias)) ||
     (p.slug === "nca" && /\b(erp|certificate verification|nca website)\b/.test(q)) ||
     (p.slug === "ask-anand" && /\b(rag|ask anand|assistant|chatbot)\b/.test(q)) ||
     (p.slug === "order-karo" && /\b(order karo|food delivery)\b/.test(q)));
   if (match) return cite(match.title + " uses " + match.stack.join(", ") + ". " + match.decision, match.title, "/work/" + match.slug);
 
+  if (/\b(individual|solo|independently|on his own|by himself)\b/.test(q)) {
+    const individual = projects.filter(p => p.type.startsWith("Individual project"));
+    return {
+      answer: "Anand built " + individual.map(p => p.title).join(" and ") + " independently.",
+      sources: individual.map(p => ({ title: p.title, href: "/work/" + p.slug })), method: "portfolio"
+    };
+  }
   const job = experience.find(j => q.includes(j.org.toLowerCase().split(" ")[0]));
   if (job) return cite(job.title + " at " + job.org + " (" + job.date + "). " + job.points.join(" "), job.org, "/#experience");
   if (/\b(internships?|training|trainee|employers?|worked|work experience|job history)\b/.test(q) || /^.{0,22}experience\??$/.test(q))

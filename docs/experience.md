@@ -37,11 +37,11 @@ The local WebKit attempt ended on “Unacceptable TLS certificate” at 1360 × 
 
 | Baseline | Implemented result |
 | --- | --- |
-| Vite root and one client-rendered page | Next.js App Router with a server-rendered home, three prebuilt case URLs, metadata and a server-side assistant endpoint |
+| Vite root and one client-rendered page | Next.js App Router with a server-rendered home, five prebuilt case URLs, metadata and a server-side assistant endpoint |
 | Dark grid, small wordmark, simulated API timing | Original AB mark, locally hosted type, two-line name, restrained orange accents and a physical cable loop with moving signals |
 | One layout and a missing resume shortcut | Persistent recruiter view, direct contact and a one-page PDF in both views |
 | Animated wireframe and a blank panel when WebGL fails | Matching static render with capability detection, interactive rotation, pausing and context-loss recovery to the poster |
-| Twelve similar entries with mostly unavailable demos | Three cases and ten additional source links. NCA and Ask Anand use application screenshots. The Order Karo feature uses the repository’s illustration. |
+| Twelve similar entries with mostly unavailable demos | Five cases and ten additional source links. Amul and Kaam Setu open the gallery with original project screens. NCA and Ask Anand use application screenshots. The Order Karo feature uses the repository’s illustration. |
 | A list of project descriptions | Problem, technical decision, annotated workflow, project scope, source and next case |
 | Stale employment dates and contradictory academic scores | Completed experience periods and a degree without disputed marks |
 | No assistant on the original branch | Cited answers, unsupported-question handling, a retry path and links to the underlying portfolio evidence |
@@ -49,6 +49,6 @@ The local WebKit attempt ended on “Unacceptable TLS certificate” at 1360 × 
 ### Interaction choices
 
 - The initial character reveal is capped to a short entry window. The links are usable throughout. The menu staggers links by 40 ms and page entrances take 420 ms. These values are original design decisions.
-- Wide layouts have a scrollable gallery with arrow buttons and keyboard controls. At 960 CSS pixels and below the same articles stack vertically. Compact mode presents links and descriptions without image panels.
+- Wide layouts have a scrollable gallery with a five-name project index, arrow buttons and keyboard controls. At 960 CSS pixels and below the same articles stack vertically with links to jump to each one. Compact mode presents links and descriptions without image panels.
 - A pointer can turn the object around its vertical axis. The normal pointer stays visible. Project previews respond to the pointer with perspective tilt. The only shader surface is the engineering object.
 - The footer closes with a large invitation and direct contact options. The assistant opens on demand and links visitors back to sections of the same site.

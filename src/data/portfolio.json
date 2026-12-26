@@ -9,7 +9,7 @@
     "github": "https://github.com/anand-bajpai",
     "linkedin": "https://www.linkedin.com/in/anand-bajpai-48a314298",
     "resume": "/Anand_Bajpai_Resume.pdf",
-    "summary": "I build React interfaces, connect them to Node.js and Python APIs, and design the MongoDB records behind them. My recent work includes an institute portal and a portfolio assistant that cites its sources.",
+    "summary": "I build React interfaces, connect them to Node.js and Python APIs, and design the MongoDB records behind them. I built Bajpai Amul Distributor for dairy orders and billing, and Kaam Setu for booking home services.",
     "opportunity": "I’m based in Noida and available to join immediately for software development, full-stack and AI application roles."
   },
   "experience": [
@@ -46,7 +46,64 @@
   "certifications":["Cisco · Introduction to Data Science","Cisco · JavaScript Essentials 2","Cisco · Python Essentials 2","Oracle Certified Foundations Associate","GUVI / HCL · ChatGPT for Everyone"],
   "projects": [
     {
+      "slug":"amul",
+      "aliases":["amul","dairy","shop ledger"],
+      "title":"Bajpai Amul Distributor",
+      "type":"Individual project · Dairy distribution",
+      "image":"amul",
+      "alt":"Bajpai Amul Distributor sign-in screen for shop owners",
+      "stack":[
+        "React",
+        "Node.js",
+        "Express",
+        "MongoDB"
+      ],
+      "github":"https://github.com/anand-bajpai/bajpai_amul",
+      "live":"https://bajpai-amul.vercel.app/",
+      "description":"A shop orders ten crates and receives eight. Which quantity should appear on the bill?",
+      "decision":"I built an ordering and billing app for a dairy distributor. It keeps the original order intact and uses the quantities recorded at delivery to calculate the bill.",
+      "detail":"Shop owners place orders during the distributor’s ordering window. The server saves the price and pack size for each item. When the distributor records a delivery, the app calculates shortages and extras, then creates one bill for that order.",
+      "flow":[
+        "Shop order",
+        "Delivery record",
+        "Itemised bill",
+        "Shop ledger"
+      ],
+      "takeaway":"If the shop receives eight crates, the bill covers eight. The order still shows ten, so both sides can trace the difference. A partial payment reduces the outstanding balance in the shop ledger.",
+      "scope":"I built the React shop and admin screens, the Express API and the MongoDB records for orders, bills and payments. The live app opens at sign-in.",
+      "resume":"Built delivery-based billing and a shop ledger that tracks partial payments and outstanding balances."
+    },
+    {
+      "slug":"kaam-setu",
+      "aliases":["kaam setu","kaam-setu","kaamsetu","kamsetu","kam setu","home services"],
+      "title":"Kaam Setu",
+      "type":"Individual project · Home services",
+      "image":"kaam-setu",
+      "alt":"KaamSetu home page with a worker and service categories including electrical repairs and plumbing",
+      "stack":[
+        "React",
+        "Express",
+        "MongoDB",
+        "Socket.IO"
+      ],
+      "github":"https://github.com/anand-bajpai/KAAM-SETU",
+      "live":"https://kaam-setu-ten.vercel.app/",
+      "description":"How do a customer and a service professional keep track of the same booking?",
+      "decision":"I built a home services marketplace where customers can find a professional, request a visit and follow the job from acceptance to completion.",
+      "detail":"The booking links a customer, a worker and a scheduled time. The API checks who can update it. When the status changes, the backend saves a notification and uses Socket.IO to alert connected users.",
+      "flow":[
+        "Find a service",
+        "Request a visit",
+        "Worker accepts",
+        "Complete the job"
+      ],
+      "takeaway":"A finished job can still have a pending payment. Keeping booking and payment status separate lets customers and workers check both without confusing one for the other.",
+      "scope":"I built the customer, worker and admin flows. The desktop site explains the services. The mobile experience includes service discovery and booking.",
+      "resume":"Built customer and worker booking flows with role-based access and real-time status notifications."
+    },
+    {
       "slug":"nca",
+      "resume":"Developed React components and Express APIs for an institute portal with certificate verification.",
       "title":"NCA Institute ERP",
       "type":"Education · Full stack",
       "image":"nca",
@@ -63,6 +120,7 @@
     },
     {
       "slug":"ask-anand",
+      "resume":"Connected a portfolio question and answer interface to a FastAPI retrieval service with source links.",
       "title":"Ask Anand AI",
       "type":"Portfolio · Applied AI",
       "image":"assistant",
@@ -79,6 +137,7 @@
     },
     {
       "slug":"order-karo",
+      "resume":"Built role-based screens and shared cart state for a food delivery app.",
       "title":"Order Karo",
       "type":"Food delivery · Web application",
       "image":"order",

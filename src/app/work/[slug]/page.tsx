@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { projects, numberOf } from "@/data/portfolioData";
 import Brand from "@/components/Brand";
 import AskButton from "@/components/AskButton";
+import ProjectVisual from "@/components/ProjectVisual";
 
 type Props = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
@@ -17,7 +18,7 @@ export default async function Case({ params }: Props) {
   const { slug } = await params;
   const i = projects.findIndex(p => p.slug === slug);
   if (i < 0) notFound();
-  const p = projects[i], next = projects[(i + 1) % projects.length], art = p.image === "order";
+  const p = projects[i], next = projects[(i + 1) % projects.length];
   return <main id="main" className={"case wrap " + slug}>
     <div className="case-nav">
       <Link href="/#projects"><ArrowLeft size={18} />All work</Link>
@@ -35,7 +36,7 @@ export default async function Case({ params }: Props) {
       </div>
     </div>
     <figure className="project-shot">
-      <Image src={"/work/" + p.image + ".webp"} unoptimized width={art ? 800 : 1360} height={art ? 800 : 850} alt={p.alt} priority />
+      <ProjectVisual project={p} priority />
     </figure>
     <div className="story">
       <div className="sticky-title"><Brand /><h2>How it works</h2><p>{p.scope}</p></div>

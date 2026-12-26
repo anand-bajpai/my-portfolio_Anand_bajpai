@@ -35,6 +35,7 @@ Use a Next-capable Node host with `npm ci`, `npm run build` and `npm start`. Rem
 ## Content and evidence
 
 - Edit [portfolio.json](src/data/portfolio.json) to update the two modes, cases and evidence index. Rebuild Next and restart FastAPI after changes. Regenerate the PDF with `python backend/resume.py` in an environment with ReportLab installed. The generator checks for overflow.
+- Anand identified Bajpai Amul Distributor and Kaam Setu as individual projects. Screenshots show the public shop login, registration and home services screens. The descriptions use the [delivery billing service](https://github.com/anand-bajpai/bajpai_amul/blob/f6c4e33bd62dcfc0aac6595da1a64cf90048c0f2/backend/services/billingService.js) and the [booking model](https://github.com/anand-bajpai/KAAM-SETU/blob/ffa1f75b92f87638fbac8fac637818606162f902/backend/src/models/Booking.js). No account, customer or transaction data is included.
 - The NCA case uses course catalogue and verification screenshots from the repository's public frontend build. The scope describes the code paths separately from internship contributions. The external demo URL came from Anand and was not revalidated during the local tests.
 - The Ask Anand case shows the running local assistant. Order Karo uses the project's rider artwork. The remaining repositories have source links without assumed features or fabricated screens.
 - Availability and the dates are based on Anand's supplied professional details. Conflicting grades and older activity claims are omitted. This public resume omits the phone number.

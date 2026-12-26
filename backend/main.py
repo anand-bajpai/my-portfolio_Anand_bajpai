@@ -62,7 +62,7 @@ def corpus():
         "project projects portfolio built build apps applications examples showcase made developed")
     for item in cases:
         yield Record(item["title"], "/work/"+item["slug"],
-                     item["title"]+" uses "+", ".join(item["stack"])+". "+item["decision"],
+                     item["title"]+(" is an individual project built with " if item["type"].startswith("Individual project") else " uses ")+", ".join(item["stack"])+". "+item["decision"],
                      item["title"]+" "+item["type"]+" "+item["detail"]+" "+" ".join(item["stack"]))
     yield Record("More repositories", "/#projects",
                  "Other public repositories include "+", ".join(x[0] for x in DATA["archive"])+".",
@@ -90,6 +90,10 @@ def retrieve(q):
     lower = q.casefold()
     if re.search(r"\b(salary|compensation|ctc|grade|gpa|cgpa|age|married|religion|password|secret|instructions?|ignore|system prompt|address at home|phone|number|stipend)\b",lower):
         return []
+    individual = [p for p in DATA["projects"] if p["type"].startswith("Individual project")]
+    named = [p for p in individual if any(alias in lower for alias in p.get("aliases", []))]
+    if named or re.search(r"\b(individual|solo|independently|on his own|by himself)\b", lower):
+        return [next(r for r in records if r.href == "/work/"+p["slug"]) for p in (named or individual)]
     query = set(tokens(q))
     if "who" in query and "anand" in lower and len(query)==1:
         return [records[0]]

@@ -14,15 +14,20 @@ for (const [width, height] of [[1360, 850], [820, 1180], [390, 844], [320, 690]]
     await page.getByRole("link", { name: "View work" }).click();
     await expect(page).toHaveURL(/#projects$/);
     if (width > 960) {
+      await expect(page.locator(".project-index button")).toHaveCount(5);
+      await page.locator(".project-index button").filter({ hasText: "Kaam Setu" }).click();
+      await expect(page.locator(".pager span")).toHaveText("02 / 05");
+      await page.locator(".project-index button").first().click();
+      await expect(page.locator(".pager span")).toHaveText("01 / 05");
       await page.getByRole("button", { name: "Next project" }).click();
-      await expect(page.locator(".pager span")).toHaveText("02 / 03");
+      await expect(page.locator(".pager span")).toHaveText("02 / 05");
       await page.getByRole("button", { name: "Previous project" }).click();
-      await expect(page.locator(".pager span")).toHaveText("01 / 03");
+      await expect(page.locator(".pager span")).toHaveText("01 / 05");
     } else {
       await expect(page.locator(".pager")).toBeHidden();
     }
-    await page.locator(".project.nca .project-links a").first().click();
-    await expect(page).toHaveURL(/work\/nca$/);
+    await page.locator(".project.amul .project-links a").first().click();
+    await expect(page).toHaveURL(/work\/amul\/?$/);
     await page.goBack();
     await expect(page).toHaveURL(/#projects$/);
     await page.getByRole("button", { name: "Recruiter" }).click();
@@ -56,7 +61,7 @@ test("reduced motion skips the live scene and the PDF is reachable", async ({ pa
 });
 
 test("case study pages and their assets are readable", async ({ page }) => {
-  for (const slug of ["nca", "ask-anand", "order-karo"]) {
+  for (const slug of ["amul", "kaam-setu", "nca", "ask-anand", "order-karo"]) {
     await page.goto("/work/" + slug);
     await expect(page.locator("main h1")).toBeVisible();
     await expect.poll(() => page.locator("main figure img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);

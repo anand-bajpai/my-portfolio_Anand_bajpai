@@ -1,14 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { ArrowUp, ArrowUpRight, X, RotateCw } from "lucide-react";
-import { useRecruiter } from "@/hooks/mode";
-import AskButton from "./AskButton";
 import Brand from "./Brand";
 
 type Answer = { answer: string; sources: { title: string; href: string }[]; method: string };
-const suggestions = ["What has Anand built?", "Tell me about his internships.", "Which backend tools does he use?", "When can he join?"];
+const suggestions = ["What has Anand built?", "Tell me about his internships.", "Which projects did he build independently?", "When can he join?"];
 export default function Assistant() {
   const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -18,7 +15,6 @@ export default function Assistant() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const compact = useRecruiter(), reduce = useReducedMotion();
   async function submit(text: string) {
     const q = text.trim();
     if (!q || loading) return;
@@ -39,11 +35,7 @@ export default function Assistant() {
     current.current?.abort(); current.current = null; setLoading(false); setError(false);
     setQuestion(""); setAnswer(null); setQuery(""); input.current?.focus();
   }
-  return <LazyMotion features={domAnimation}>
-    <m.div tabIndex={-1} className="ask-button" whileHover={compact || reduce ? undefined : { y: -4 }} whileTap={compact || reduce ? undefined : { scale: .97 }}>
-      <AskButton />
-    </m.div>
-    <dialog id="ask" aria-labelledby="ask-title" ref={modal} onClose={() => { if (loading) clear() }}>
+  return <dialog id="ask" aria-labelledby="ask-title" ref={modal} onClose={() => { if (loading) clear() }}>
       <div className="ask-top"><Brand /><h2 id="ask-title">Ask Anand AI</h2>
         <button className="circle" aria-label="Close assistant" onClick={() => modal.current?.close()}><X size={18} /></button>
       </div>
@@ -67,6 +59,5 @@ export default function Assistant() {
         <input ref={input} autoComplete="off" aria-label="Question about Anand" placeholder="Ask about Anand…" maxLength={300} value={query} onChange={e => setQuery(e.target.value)} />
         <button className="circle" disabled={!query.trim() || loading} aria-label="Send question"><ArrowUp size={18} /></button>
       </form>
-    </dialog>
-  </LazyMotion>
+    </dialog>;
 }

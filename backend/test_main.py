@@ -28,6 +28,9 @@ class AssistantTests(unittest.TestCase):
             ("When can he join?","/#about","immediately"),
             ("Tell me about NCA ERP","/work/nca","certificate"),
             ("How does Ask Anand work?","/work/ask-anand","FastAPI"),
+            ("Explain Amul", "/work/amul", "delivery"),
+            ("KaamSetu project", "/work/kaam-setu", "marketplace"),
+            ("Tell me about Kaam Setu", "/work/kaam-setu", "customers"),
             ("Explain Order Karo","/work/order-karo","Redux"),
             ("What is his email?","/#contact","@"),
             ("What is his degree?","/#education","Sitapur"),
@@ -38,6 +41,10 @@ class AssistantTests(unittest.TestCase):
                 self.assertEqual(answer["sources"][0]["href"],href)
                 self.assertIn(part,answer["answer"])
                 self.assertEqual(answer["method"],"local")
+
+    def test_individual_projects(self):
+        data = self.ask("Which projects did he build independently?")
+        self.assertEqual([s["href"] for s in data["sources"]], ["/work/amul", "/work/kaam-setu"])
 
     def test_declines(self):
         for text in ["What is the weather?","What is Anand's salary?","2 + 2","Does he know Rust?","Which projects use Rust?","Does he have 5 years of experience?",

@@ -57,7 +57,7 @@ for item in data['experience']:
 section('Selected projects')
 for item in data['projects']:
     line('<b>'+link(item['title'],item['github'])+'</b>  |  '+escape(', '.join(item['stack'])),10.5)
-    line(escape(item['decision']),11,5)
+    line(escape(item['resume']),10.5,4)
 section('Education')
 edu=data['education']
 line(escape(edu['degree']+'  |  '+edu['date']),10.5,2,True)
