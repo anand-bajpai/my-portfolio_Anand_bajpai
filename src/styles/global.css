@@ -61,6 +61,7 @@ h1,h2,h3,.menu nav a,.next-case{font-family:var(--display),Arial,sans-serif;font
   border:1px solid #211f1a30;box-shadow:0 2px 6px #100c0433,0 6px 18px #100c0426;
   font:700 clamp(10px,2.24cqw,15px)/1.12 var(--display),sans-serif;letter-spacing:-.022em;opacity:0;will-change:transform,opacity}
 .tech-marker:before{content:"";width:.52em;height:.52em;border-radius:50%;background:var(--orange);box-shadow:0 0 0 .19em #ff58151f}
+.tech-marker[data-ai]:before{width:.93em;height:.93em;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%)}
 .sculpture:before{content:"";position:absolute;bottom:-1%;left:18%;width:62%;height:8%;background:radial-gradient(ellipse closest-side,#251d1028,transparent);filter:blur(6px);z-index:-1}
 .gridmarks{position:absolute;inset:1% 2% 9% 2%;z-index:-2;background-image:radial-gradient(#9d9b914f .8px,transparent .95px);background-size:21px 21px;background-position:center}
 .gridmarks i{position:absolute;width:13px;height:13px;background:linear-gradient(var(--dim) 0 0) center/100% 1px no-repeat,linear-gradient(var(--dim) 0 0) center/1px 100% no-repeat}

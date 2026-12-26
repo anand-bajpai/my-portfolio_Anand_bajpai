@@ -46,6 +46,23 @@
   "certifications":["Cisco · Introduction to Data Science","Cisco · JavaScript Essentials 2","Cisco · Python Essentials 2","Oracle Certified Foundations Associate","GUVI / HCL · ChatGPT for Everyone"],
   "projects": [
     {
+      "slug":"nca",
+      "resume":"Developed React components and Express APIs for an institute portal with certificate verification.",
+      "title":"NCA Institute ERP",
+      "type":"Education · Full stack",
+      "image":"nca",
+      "alt":"NCA IT Solutions course catalogue with four training tracks",
+      "stack":["React","Express","MongoDB","JWT"],
+      "github":"https://github.com/anand-bajpai/NCA-IT-ERP",
+      "live":"https://nca-it-erp-eight.vercel.app/",
+      "description":"How can someone verify a certificate without gaining access to private student records?",
+      "decision":"The institute’s website and staff tools share a backend. The public verification page accepts a certificate number or verification ID. Staff sign in separately to manage students, fees and certificates.",
+      "detail":"The verification route looks up the certificate. Preview and PDF endpoints check its current status before serving the document. A private staff route uses module permissions to decide which records an administrator can manage.",
+      "flow":["Verification ID","Express lookup","Status check","Preview or PDF"],
+      "takeaway":"A printable certificate can outlast its validity. Checking the current record on each download keeps the public verification result tied to the institute’s data.",
+      "scope":"Internship work and project repository. My contributions included React components, REST APIs and MongoDB records. The diagram describes the repository’s verification workflow."
+    },
+    {
       "slug":"amul",
       "aliases":["amul","dairy","shop ledger"],
       "title":"Bajpai Amul Distributor",
@@ -100,23 +117,6 @@
       "takeaway":"A finished job can still have a pending payment. Keeping booking and payment status separate lets customers and workers check both without confusing one for the other.",
       "scope":"I built the customer, worker and admin flows. The desktop site explains the services. The mobile experience includes service discovery and booking.",
       "resume":"Built customer and worker booking flows with role-based access and real-time status notifications."
-    },
-    {
-      "slug":"nca",
-      "resume":"Developed React components and Express APIs for an institute portal with certificate verification.",
-      "title":"NCA Institute ERP",
-      "type":"Education · Full stack",
-      "image":"nca",
-      "alt":"NCA IT Solutions course catalogue with four training tracks",
-      "stack":["React","Express","MongoDB","JWT"],
-      "github":"https://github.com/anand-bajpai/NCA-IT-ERP",
-      "live":"https://nca-it-erp-eight.vercel.app/",
-      "description":"How can someone verify a certificate without gaining access to private student records?",
-      "decision":"The institute’s website and staff tools share a backend. The public verification page accepts a certificate number or verification ID. Staff sign in separately to manage students, fees and certificates.",
-      "detail":"The verification route looks up the certificate. Preview and PDF endpoints check its current status before serving the document. A private staff route uses module permissions to decide which records an administrator can manage.",
-      "flow":["Verification ID","Express lookup","Status check","Preview or PDF"],
-      "takeaway":"A printable certificate can outlast its validity. Checking the current record on each download keeps the public verification result tied to the institute’s data.",
-      "scope":"Internship work and project repository. My contributions included React components, REST APIs and MongoDB records. The diagram describes the repository’s verification workflow."
     },
     {
       "slug":"order-karo",

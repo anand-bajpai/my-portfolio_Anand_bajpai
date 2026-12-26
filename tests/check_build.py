@@ -26,11 +26,13 @@ class BuildChecks(unittest.TestCase):
 
     def test_gallery_order_and_loop(self):
         html = self.get("/").decode()
-        order = ["amul", "kaam-setu", "nca", "order-karo", "ask-anand"]
+        order = ["nca", "amul", "kaam-setu", "order-karo", "ask-anand"]
         self.assertEqual([p["slug"] for p in data["projects"]], order)
         positions = [html.index('id="project-'+slug+'"') for slug in order]
         self.assertEqual(positions, sorted(positions))
-        self.assertEqual(html.count('class="tech-marker"'), 7)
+        self.assertEqual(html.count('class="tech-marker"'), 13)
+        for label in ["HTML", "CSS", "JavaScript", "ChatGPT", "Claude", "Gemini"]:
+            self.assertRegex(html, r'class="tech-marker"[^>]*>'+label+r'</span>')
         for index, slug in enumerate(order):
             case = self.get("/work/"+slug).decode()
             following = order[(index+1) % len(order)]

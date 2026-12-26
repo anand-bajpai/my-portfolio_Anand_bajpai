@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play, Rotate3D } from "lucide-react";
-import { createLabels, originY, spinRate, tech, type Route } from "@/scene/labels";
+import { aiTools, createLabels, originY, spinRate, tech, type Route } from "@/scene/labels";
 import { useRecruiter } from "@/hooks/mode";
 
 const Scene = dynamic(() => import("./HeroScene"), { ssr: false });
@@ -103,7 +103,7 @@ export default function Sculpture({ poster }: { poster: Route }) {
       <img ref={still} style={{ transformOrigin: "50% " + originY * 100 + "%" }} className="still" alt="Three channels of a continuous metal cable carrying orange signals" src="/signal.webp" width="1152" height="1152" fetchPriority="high" draggable={false} />
       {enabled && !recruiter && <Boundary failed={fail}><Scene running={running} advance={advance} ready={reveal} lost={fail} turn={turn} /></Boundary>}
       <span ref={overlay} className="tech-trace" aria-hidden="true">
-        {tech.map(name => <span className="tech-marker" key={name}>{name}</span>)}
+        {tech.map(name => <span className="tech-marker" key={name} data-ai={aiTools.has(name) || undefined}>{name}</span>)}
       </span>
     </div>
     <figcaption className="mono">

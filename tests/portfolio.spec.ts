@@ -6,7 +6,7 @@ for (const [width, height] of [[1360, 850], [820, 1180], [390, 844], [320, 690]]
     await page.goto("/");
     await expect(page.locator(".hero h1")).toBeVisible();
     await expect(page.locator(".project h3")).toHaveText([
-      "Bajpai Amul Distributor", "Kaam Setu", "NCA Institute ERP", "Order Karo", "Ask Anand AI"
+      "NCA Institute ERP", "Bajpai Amul Distributor", "Kaam Setu", "Order Karo", "Ask Anand AI"
     ]);
     expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
     const menu = page.getByRole("button", { name: "Menu", exact: true });
@@ -18,7 +18,7 @@ for (const [width, height] of [[1360, 850], [820, 1180], [390, 844], [320, 690]]
     await expect(page).toHaveURL(/#projects$/);
     if (width > 960) {
       await expect(page.locator(".project-index button")).toHaveCount(5);
-      await page.locator(".project-index button").filter({ hasText: "Kaam Setu" }).click();
+      await page.locator(".project-index button").filter({ hasText: "Amul Distributor" }).click();
       await expect(page.locator(".pager span")).toHaveText("02 / 05");
       await page.locator(".project-index button").first().click();
       await expect(page.locator(".pager span")).toHaveText("01 / 05");
@@ -29,8 +29,8 @@ for (const [width, height] of [[1360, 850], [820, 1180], [390, 844], [320, 690]]
     } else {
       await expect(page.locator(".pager")).toBeHidden();
     }
-    await page.locator(".project.amul .project-links a").first().click();
-    await expect(page).toHaveURL(/work\/amul\/?$/);
+    await page.locator(".project.nca .project-links a").first().click();
+    await expect(page).toHaveURL(/work\/nca\/?$/);
     await page.goBack();
     await expect(page).toHaveURL(/#projects$/);
     await page.getByRole("button", { name: "Recruiter" }).click();
@@ -58,8 +58,10 @@ test("technology labels follow the signal and respect pause and play", async ({ 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const labels = page.locator(".tech-marker");
-  await expect(labels).toHaveCount(7);
-  const position = () => labels.first().evaluate(el => (el as HTMLElement).style.transform);
+  await expect(labels).toHaveCount(13);
+  await expect(page.locator(".tech-marker[data-ai]")).toHaveText(["ChatGPT", "Gemini", "Claude"]);
+  const position = () => labels.evaluateAll(nodes =>
+    nodes.map(el => (el as HTMLElement).style.transform).join("|"));
   const initial = await position();
   await expect.poll(position).not.toBe(initial);
   await page.getByRole("button", { name: "Pause animation" }).click();
@@ -82,7 +84,7 @@ test("reduced motion skips the live scene and the PDF is reachable", async ({ pa
 });
 
 test("case study pages and their assets are readable", async ({ page }) => {
-  for (const slug of ["amul", "kaam-setu", "nca", "order-karo", "ask-anand"]) {
+  for (const slug of ["nca", "amul", "kaam-setu", "order-karo", "ask-anand"]) {
     await page.goto("/work/" + slug);
     await expect(page.locator("main h1")).toBeVisible();
     await expect.poll(() => page.locator("main figure img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
