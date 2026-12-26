@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
-const config: NextConfig = {
+const config: NextConfig = process.env.PORTFOLIO_EXPORT === "true" ? {
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  devIndicators: false,
+} : {
   poweredByHeader: false,
   devIndicators: false,
   images: { formats: ["image/webp"], minimumCacheTTL: 86400 },

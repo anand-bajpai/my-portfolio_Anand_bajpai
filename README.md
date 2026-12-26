@@ -40,7 +40,11 @@ Use a Next-capable Node host with `npm ci`, `npm run build` and `npm start`. Rem
 - Availability and the dates are based on Anand's supplied professional details. Conflicting grades and older activity claims are omitted. This public resume omits the phone number.
 - The assistant source link targets the backend on the default branch.
 
-The Netlify configuration in this repository replaces the old Vite publish directory with `.next`. In production when `ASSISTANT_URL` is unset, the Next route answers a limited set of questions directly from the same public JSON. This path returns `method=portfolio` for supported questions. It has no language model. Setting `ASSISTANT_URL` switches the route to FastAPI. For a local production test of FastAPI, set it to `http://127.0.0.1:8000` before `npm start`. Development defaults to that origin.
+## Netlify deployment
+
+The Netlify build sets `PORTFOLIO_EXPORT=true` and publishes the pre-rendered `out` directory. The homepage, project pages and PDF are static. A standalone Netlify Function at `/api/ask` uses the same handler as Next.js. Deploy through Git to include the function. Running `npm run build` without the flag still produces the normal Node application.
+
+In production when `ASSISTANT_URL` is unset, the shared handler answers a limited set of questions directly from the same public JSON. This path returns `method=portfolio` for supported questions. It has no language model. Setting `ASSISTANT_URL` switches the route to FastAPI. For a local production test of FastAPI, set it to `http://127.0.0.1:8000` before `npm start`. Development defaults to that origin.
 
 ## Retrieval and generation
 

@@ -33,6 +33,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "tests/**/*.ts",
+    "netlify/functions/**/*.ts",
     "playwright.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const question = typeof body?.question === "string" ? body.question.trim() : "";
   if (!question || question.length > 300) return error(400);
-  if (!process.env.ASSISTANT_URL && process.env.NODE_ENV === "production") {
+  if (!process.env.ASSISTANT_URL && process.env.NODE_ENV !== "development") {
     return Response.json(portfolioAnswer(question), { headers: { "Cache-Control": "no-store" } });
   }
   try {

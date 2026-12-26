@@ -1,4 +1,4 @@
-import { profile, projects, education, experience, skillGroups, certifications } from "@/data/portfolioData";
+import { profile, projects, education, experience, skillGroups, certifications } from "../../../data/portfolioData";
 
 // A server-side fallback for hosts without a configured FastAPI origin.
 // Keep the small set of supported topics explicit. All facts come from the same JSON.
